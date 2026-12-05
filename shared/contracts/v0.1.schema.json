@@ -1,0 +1,612 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Shared website contracts v0.1",
+  "$defs": {
+    "CompanyProfile": {
+      "type": "object",
+      "properties": {
+        "company_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "industry": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "business_type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "contact": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "certifications": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "missing_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "company_id",
+        "name",
+        "industry",
+        "business_type",
+        "contact",
+        "capabilities",
+        "certifications",
+        "source_refs",
+        "missing_fields"
+      ],
+      "additionalProperties": false
+    },
+    "ProductCatalog": {
+      "type": "object",
+      "properties": {
+        "product_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "company_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "specs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "null"
+            ]
+          }
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "applications": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "product_id",
+        "company_id",
+        "name",
+        "category",
+        "description",
+        "specs",
+        "images",
+        "applications",
+        "source_refs"
+      ],
+      "additionalProperties": false
+    },
+    "Page": {
+      "type": "object",
+      "properties": {
+        "page_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "home",
+            "products",
+            "product_detail",
+            "about",
+            "contact",
+            "other"
+          ]
+        },
+        "slug": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "content_blocks": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "product_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "seo": {
+          "$ref": "#/$defs/SEO"
+        }
+      },
+      "required": [
+        "page_id",
+        "type",
+        "slug",
+        "title",
+        "description",
+        "content_blocks",
+        "product_ids",
+        "seo"
+      ],
+      "additionalProperties": false
+    },
+    "SEO": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "canonical_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "indexable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "canonical_url",
+        "indexable"
+      ],
+      "additionalProperties": false
+    },
+    "WebsiteBlueprint": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "0.1"
+        },
+        "site_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "company": {
+          "$ref": "#/$defs/CompanyProfile"
+        },
+        "products": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProductCatalog"
+          }
+        },
+        "navigation": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "page_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "label",
+              "page_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Page"
+          }
+        },
+        "seo": {
+          "$ref": "#/$defs/SEO"
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "asset_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uri": {
+                "type": "string",
+                "minLength": 1
+              },
+              "alt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "asset_id",
+              "uri",
+              "alt"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "missing_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "site_id",
+        "company",
+        "products",
+        "navigation",
+        "pages",
+        "seo",
+        "assets",
+        "missing_fields"
+      ],
+      "additionalProperties": false
+    },
+    "WebsiteManifest": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "0.1"
+        },
+        "site_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "project_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Page"
+          }
+        },
+        "preview_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "public_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "deployment_status": {
+          "enum": [
+            "draft",
+            "preview_ready",
+            "published",
+            "failed"
+          ]
+        },
+        "seo": {
+          "$ref": "#/$defs/SEO"
+        },
+        "audit_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "site_id",
+        "revision",
+        "project_path",
+        "pages",
+        "preview_url",
+        "public_url",
+        "deployment_status",
+        "seo",
+        "audit_ref"
+      ],
+      "additionalProperties": false
+    },
+    "AuditReport": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "0.1"
+        },
+        "site_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "failed",
+            "pending"
+          ]
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "check_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "severity": {
+                "enum": [
+                  "info",
+                  "warning",
+                  "error"
+                ]
+              },
+              "evidence": {
+                "type": "string",
+                "minLength": 1
+              },
+              "owner": {
+                "type": "string",
+                "minLength": 1
+              },
+              "suggestion": {
+                "type": "string",
+                "minLength": 1
+              },
+              "recheck_status": {
+                "enum": [
+                  "pending",
+                  "passed",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "page",
+              "check_id",
+              "severity",
+              "evidence",
+              "owner",
+              "suggestion",
+              "recheck_status"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "site_id",
+        "revision",
+        "status",
+        "issues"
+      ],
+      "additionalProperties": false
+    },
+    "AnalyticsEvent": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "site_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "event_type": {
+          "enum": [
+            "page_view",
+            "product_view",
+            "inquiry_click",
+            "inquiry_success"
+          ]
+        },
+        "page_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "product_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "event_id",
+        "site_id",
+        "occurred_at",
+        "event_type",
+        "page_id",
+        "product_id"
+      ],
+      "additionalProperties": false
+    },
+    "OperationResult": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "success",
+            "error"
+          ]
+        },
+        "result": {},
+        "error": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "retryable": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "code",
+                "message",
+                "retryable"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "result",
+        "error"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/WebsiteBlueprint"
+    },
+    {
+      "$ref": "#/$defs/WebsiteManifest"
+    },
+    {
+      "$ref": "#/$defs/AuditReport"
+    },
+    {
+      "$ref": "#/$defs/AnalyticsEvent"
+    },
+    {
+      "$ref": "#/$defs/OperationResult"
+    },
+    {
+      "$ref": "#/$defs/CompanyProfile"
+    },
+    {
+      "$ref": "#/$defs/ProductCatalog"
+    }
+  ]
+}
