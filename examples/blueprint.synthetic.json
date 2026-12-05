@@ -1,0 +1,92 @@
+{
+  "schema_version": "0.1",
+  "site_id": "example-site",
+  "company": {
+    "company_id": "example-company",
+    "name": "Example Industrial Components",
+    "industry": "Industrial components",
+    "business_type": "B2B supplier",
+    "contact": null,
+    "capabilities": [],
+    "certifications": [],
+    "source_refs": [
+      "synthetic-fixture"
+    ],
+    "missing_fields": [
+      "contact"
+    ]
+  },
+  "products": [
+    {
+      "product_id": "example-bushing",
+      "company_id": "example-company",
+      "name": "Industrial bushing",
+      "category": "Components",
+      "description": null,
+      "specs": {
+        "material": "Steel",
+        "dimensions": null,
+        "lead_time": null
+      },
+      "images": [],
+      "applications": [],
+      "source_refs": [
+        "synthetic-fixture"
+      ]
+    },
+    {
+      "product_id": "example-bracket",
+      "company_id": "example-company",
+      "name": "Mechanical bracket",
+      "category": "Components",
+      "description": null,
+      "specs": {
+        "material": "Aluminum",
+        "dimensions": null,
+        "moq": null
+      },
+      "images": [],
+      "applications": [],
+      "source_refs": [
+        "synthetic-fixture"
+      ]
+    }
+  ],
+  "navigation": [
+    {
+      "label": "Home",
+      "page_id": "home"
+    }
+  ],
+  "pages": [
+    {
+      "page_id": "home",
+      "type": "home",
+      "slug": "/",
+      "title": "Example Components",
+      "description": null,
+      "content_blocks": [],
+      "product_ids": [],
+      "seo": {
+        "title": "Example Components",
+        "description": null,
+        "canonical_url": null,
+        "indexable": false
+      }
+    }
+  ],
+  "seo": {
+    "title": "Example Components",
+    "description": null,
+    "canonical_url": null,
+    "indexable": false
+  },
+  "assets": [],
+  "missing_fields": [
+    "company.contact",
+    "products[0].specs.dimensions",
+    "products[0].specs.lead_time",
+    "products[1].specs.dimensions",
+    "products[1].specs.moq"
+  ]
+}
