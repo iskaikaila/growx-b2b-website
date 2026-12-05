@@ -1,0 +1,129 @@
+openapi: 3.1.0
+info:
+  title: Single-site inquiry API
+  version: 0.1.0-rc.1
+  description: Same-origin browser API. The serving site determines the catalog and merchant authorization scope. Replies are JSON.
+paths:
+  /api/inquiries:
+    post:
+      operationId: submitInquiry
+      description: Reuse the same client-generated UUID and payload when retrying a submission whose outcome is unknown. A new buyer intent gets a new UUID. The test host additionally gates access to the entire site.
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Submission'}
+      responses:
+        '201': {$ref: '#/components/responses/Receipt'}
+        '200': {$ref: '#/components/responses/Receipt'}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '403': {$ref: '#/components/responses/Denied'}
+        '409':
+          description: The same reference was already used for different content.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '413': {$ref: '#/components/responses/TooLarge'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /api/admin/inquiries:
+    get:
+      operationId: listInquiries
+      description: Requires a signed-in merchant for the serving site. Most recent first, up to 100 entries. Authentication is enforced server-side by the host adapter.
+      responses:
+        '200':
+          description: Latest inquiries
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 100
+                items: {$ref: '#/components/schemas/Record'}
+        '403': {$ref: '#/components/responses/Denied'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /api/admin/read:
+    post:
+      operationId: markInquiryRead
+      description: Requires the serving site's merchant. Repeated requests leave the inquiry read.
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Reference'}
+      responses:
+        '200': {$ref: '#/components/responses/Receipt'}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '403': {$ref: '#/components/responses/Denied'}
+        '404':
+          description: Unknown inquiry reference.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '413': {$ref: '#/components/responses/TooLarge'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+components:
+  parameters:
+    Origin:
+      in: header
+      name: Origin
+      required: true
+      description: Must match the serving origin. Browsers supply this header.
+      schema: {type: string}
+  schemas:
+    Reference:
+      type: object
+      required: [id]
+      properties:
+        id: {type: string, format: uuid}
+    Submission:
+      allOf:
+        - {$ref: '#/components/schemas/Reference'}
+        - type: object
+          required: [name, email, product, message]
+          properties:
+            name: {type: string, minLength: 1, maxLength: 120}
+            email: {type: string, format: email, maxLength: 254}
+            product: {type: string, description: Catalog product ID or an empty string for a general inquiry.}
+            message: {type: string, minLength: 1, maxLength: 2000}
+    Record:
+      allOf:
+        - {$ref: '#/components/schemas/Submission'}
+        - type: object
+          required: [is_read, created_at]
+          properties:
+            is_read: {type: integer, enum: [0, 1]}
+            created_at: {type: string, description: UTC timestamp in SQLite CURRENT_TIMESTAMP format.}
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: {type: string}
+  responses:
+    Receipt:
+      description: Inquiry reference
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Reference'}
+    Invalid:
+      description: Invalid fields, product or JSON body.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Denied:
+      description: Request origin, media type or merchant authorization rejected.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    TooLarge:
+      description: Request exceeds the size limit.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Unavailable:
+      description: Temporary service failure. Retry submission using the original reference and payload.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
