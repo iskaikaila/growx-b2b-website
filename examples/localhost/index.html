@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GrowX Admin PoC</title>
+<style>
+body{font:16px system-ui,sans-serif;max-width:960px;margin:32px auto;padding:0 20px;color:#192934;background:#f5f8fa} section{background:white;border:1px solid #dce5ea;padding:20px;margin:16px 0;border-radius:12px} input,button{padding:10px;border:1px solid #9aafba;border-radius:6px}button{background:#163a4d;color:white;cursor:pointer}p{line-height:1.5}pre{white-space:pre-wrap;overflow-wrap:anywhere}label{display:block;margin:8px 0}small{color:#576976}
+</style>
+<h1>GrowX | Admin proof of concept</h1>
+<p>Local synthetic data only. No public deployment.</p>
+<section><label for="token">Admin token</label><input id="token" type="password" autocomplete="off"><button id="refresh">Load dashboard</button><p id="state" role="status"></p></section>
+<section><h2>Workbench overview</h2><pre id="stats"></pre></section>
+<section><h2>Inquiry management</h2><div id="inquiries"></div></section>
+<section><h2>Blueprint quality checks</h2><pre id="audit"></pre><small>Contract-level checks only. Rendered site and live delivery checks are separate.</small></section>
+<script>
+const token = document.querySelector('#token');
+const state = document.querySelector('#state');
+async function api(path, payload){
+ const options = {headers:{Authorization:'Bearer ' + token.value}};
+ if(payload){options.method='POST';options.headers['Content-Type']='application/json';options.body=JSON.stringify(payload)}
+ const response=await fetch(path,options); const data=await response.json();
+ if(!response.ok)throw new Error(data.error.message);return data.result;
+}
+async function refresh(){
+ try{
+ const [stats,inquiries,audit] = await Promise.all(['/api/admin/stats','/api/admin/inquiries','/api/admin/audit'].map(url=>api(url)));
+ document.querySelector('#stats').textContent=JSON.stringify(stats,null,2);
+ document.querySelector('#audit').textContent=JSON.stringify(audit,null,2);
+ const list=document.querySelector('#inquiries');list.replaceChildren();
+ if(!inquiries.length)list.textContent='No inquiries.';
+ for(const item of inquiries){
+ const line=document.createElement('p');line.textContent=item.name+' | '+item.email+' | '+item.status+' — '+item.message;
+ if(item.status==='new'){const button=document.createElement('button');button.textContent='Mark read';button.addEventListener('click',async()=>{try{await api('/api/admin/read',{inquiry_id:item.inquiry_id});await refresh()}catch(error){state.textContent=error.message}});line.append(' ',button)}
+ list.append(line);
+ }
+ state.textContent='Loaded successfully.';
+ }catch(error){state.textContent=error.message;for(const id of ['stats','audit','inquiries'])document.getElementById(id).textContent='';}
+}
+document.querySelector('#refresh').addEventListener('click',refresh);
+</script>
+</html>

@@ -7,3 +7,4 @@ __pycache__/
 dist/
 .next/
 .DS_Store
+examples/localhost/*.sqlite*
