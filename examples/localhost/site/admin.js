@@ -1,6 +1,7 @@
 const rows = document.querySelector('#rows');
 const summary = document.querySelector('#summary');
 const refreshButton = document.querySelector('#refresh');
+const catalog = new Map(Object.entries(JSON.parse(document.querySelector('#catalog')?.textContent || '{}')));
 let refreshSequence = 0;
 
 function validRecord(item) {
@@ -34,7 +35,8 @@ async function refresh() {
       const title = document.createElement('h2');
       title.textContent = item.name;
       card.append(title);
-      for (const value of [item.email, item.product || '通用询盘', item.message, item.id, item.created_at, item.is_read ? '已读' : '未读']) {
+      const product = catalog.has(item.product) ? catalog.get(item.product) + ' (' + item.product + ')' : item.product;
+      for (const value of [item.email, product || '通用询盘', item.message, item.id, item.created_at, item.is_read ? '已读' : '未读']) {
         const line = document.createElement('p');
         line.textContent = value;
         card.append(line);

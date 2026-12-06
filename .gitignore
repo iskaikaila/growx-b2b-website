@@ -8,3 +8,4 @@ dist/
 .next/
 .DS_Store
 examples/localhost/*.sqlite*
+examples/localhost/local-builds/

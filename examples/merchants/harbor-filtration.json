@@ -1,0 +1,32 @@
+{
+  "site_id": "harbor-filtration-demo",
+  "company": {
+    "company_id": "harbor-filtration",
+    "name": "Harbor Filtration",
+    "industry": "Industrial filtration",
+    "business_type": "Filter component supplier",
+    "capabilities": ["Filter bag assembly"],
+    "certifications": [],
+    "contact": {"Email": "sales@harbor.example.invalid"},
+    "source_refs": ["Synthetic merchant brief"]
+  },
+  "products": [
+    {
+      "product_id": "HF-B25",
+      "name": "Bag Filter Insert",
+      "description": "Replaceable insert for a liquid filtration housing.",
+      "category": "Filter bags",
+      "specs": {"filtration_rating": "25 µm", "material": "Polypropylene", "lead_time": null},
+      "applications": ["Water treatment"],
+      "source_refs": ["Synthetic catalog row HF-B25"]
+    },
+    {
+      "product_id": "HF-S10",
+      "name": "Screen Cartridge",
+      "description": "A removable screen for a process filter.",
+      "category": "Cartridges",
+      "specs": {"mesh_opening": "100 µm"},
+      "source_refs": ["Synthetic catalog row HF-S10"]
+    }
+  ]
+}

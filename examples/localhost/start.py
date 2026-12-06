@@ -2,19 +2,26 @@
 from http.cookies import SimpleCookie, CookieError
 import mimetypes
 import secrets
-import sys
+import argparse
+import json
+from pathlib import Path
+from xml.etree import ElementTree as ET
+from jsonschema import ValidationError
+
+from build_site import build_site
 import webbrowser
 from urllib.parse import urlsplit, parse_qs
 
 from rc_server import ROOT, FIXTURE, Store, make_rc_server
 
-def local_site(database, port):
+def local_site(database, port, blueprint=FIXTURE, site=None):
     token = secrets.token_urlsafe(32)
     ticket = secrets.token_urlsafe(32)
-    server = make_rc_server(Store(database, FIXTURE), token, port)
+    server = make_rc_server(Store(database, blueprint), token, port)
     port = server.server_port
     host = f"127.0.0.1:{port}"
-    site = ROOT / "site"
+    site = site or ROOT / "site"
+    cookie_name = f"growx_local_{port}"
     assets = {}
     for asset in site.rglob("*"):
         if asset.is_file():
@@ -29,7 +36,7 @@ def local_site(database, port):
                 cookie.load(self.headers.get("Cookie", ""))
             except CookieError:
                 return False
-            value = cookie.get("growx_local")
+            value = cookie.get(cookie_name)
             return bool(value and secrets.compare_digest(value.value.encode(), token.encode()))
 
         def redirect(self, path, cookie=False):
@@ -38,12 +45,12 @@ def local_site(database, port):
             self.send_header("Cache-Control", "no-store")
             self.send_header("Referrer-Policy", "no-referrer")
             if cookie:
-                self.send_header("Set-Cookie", f"growx_local={token}; Path=/; HttpOnly; SameSite=Strict")
+                self.send_header("Set-Cookie", f"{cookie_name}={token}; Path=/; HttpOnly; SameSite=Strict")
             self.end_headers()
 
         def do_GET(self):
             if self.headers.get("Host") == f"localhost:{port}":
-                return self.redirect(f"http://{host}/admin/")
+                return self.redirect(f"http://{host}{self.path}")
             if self.headers.get("Host") != host:
                 return self.error(403, "Invalid host")
             request = urlsplit(self.path)
@@ -53,6 +60,17 @@ def local_site(database, port):
                 if len(keys) != 1 or not secrets.compare_digest(keys[0].encode(), ticket.encode()):
                     return self.error(403, "Invalid local sign-in")
                 return self.redirect("/admin/", cookie=True)
+            if path == "/sitemap.xml":
+                urls = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+                for public_route in sorted(r for r in assets if r.endswith("/") and r != "/admin/"):
+                    ET.SubElement(ET.SubElement(urls, "url"), "loc").text = f"http://{host}{public_route}"
+                body = ET.tostring(urls, encoding="utf-8", xml_declaration=True)
+                self.send_response(200)
+                self.send_header("Content-Type", "application/xml; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
             if path.startswith("/api/"):
                 return super().do_GET()
             if path in ("/admin", "/admin/") and not self.authenticated():
@@ -78,7 +96,25 @@ def local_site(database, port):
     return server, f"http://{host}/local-login?key={ticket}"
 
 if __name__ == "__main__":
-    server, login = local_site(ROOT / "growx-local.sqlite", int(sys.argv[1]) if len(sys.argv) > 1 else 8765)
+    parser = argparse.ArgumentParser(description="GrowX 独立站本地建站与预览")
+    parser.add_argument("port", nargs="?", type=int, default=8765)
+    parser.add_argument("--merchant", type=Path, help="企业与产品资料 JSON")
+    parser.add_argument("--build-only", action="store_true", help="只生成蓝图和页面")
+    args = parser.parse_args()
+    try:
+        if args.merchant:
+            intake = json.loads(args.merchant.read_text(encoding="utf-8"))
+        else:
+            intake = {key: FIXTURE[key] for key in ("site_id", "company", "products")}
+        blueprint, revision, database = build_site(intake, ROOT / "local-builds", args.merchant.parent if args.merchant else ROOT)
+    except (OSError, ValueError, ValidationError) as exc:
+        parser.exit(2, f"建站资料或输出有误：{exc}\n")
+    print(f"已生成 {len(blueprint['pages'])} 页，蓝图与站点：{revision}", flush=True)
+    if args.build_only:
+        raise SystemExit(0)
+    if not args.merchant:
+        database = ROOT / "growx-local.sqlite"  # Preserve inquiries from the original desktop demo.
+    server, login = local_site(database, args.port, blueprint, revision / "site")
     print("商家后台会自动打开。如果没有打开，请在本机浏览器打开下面的本地登录链接。", flush=True)
     print(login, flush=True)
     print(f"买家前台 http://127.0.0.1:{server.server_port}/   结束服务按 Ctrl+C", flush=True)

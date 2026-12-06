@@ -1,8 +1,9 @@
 #!/bin/sh
 set -eu
-cd "$(dirname "$0")"
-if [ ! -x .venv/bin/python ]; then python3 -m venv .venv; fi
-if ! .venv/bin/python -c 'import jsonschema' 2>/dev/null; then
-    .venv/bin/python -m pip install -r requirements.txt
+runtime=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+python="$runtime/.venv/bin/python"
+if [ ! -x "$python" ]; then python3 -m venv "$runtime/.venv"; fi
+if ! "$python" -c 'import jsonschema' 2>/dev/null; then
+    "$python" -m pip install -r "$runtime/requirements.txt"
 fi
-exec .venv/bin/python start.py "$@"
+exec "$python" "$runtime/start.py" "$@"
