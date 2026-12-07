@@ -27,3 +27,5 @@ Example row structure only. Replace every value with actual brochure facts. Omit
     }
 
 Only use product-level applications for documented uses of that model. Keep Applications and Knowledge Center accessible and empty in this local edition. Do not turn typical uses into customer stories.
+
+For confirmed merchant accounts, supply optional `company.social_links` with HTTPS URLs keyed by `linkedin`, `facebook`, `youtube`, or `whatsapp`. Only use links provided or confirmed by the merchant. Omit unknown accounts and ask about ambiguous ownership. Profiles appear in the footer and on Contact; WhatsApp appears beside the inquiry form.

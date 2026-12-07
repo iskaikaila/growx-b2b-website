@@ -6,6 +6,7 @@ import hashlib
 import re
 
 from app import validate
+from social import normalize_links
 
 
 
@@ -95,13 +96,15 @@ def build_blueprint(raw):
     unknown_fields(raw, {"site_id", "company", "products", "assets"}, "intake")
     site_id = required_text(raw, "site_id", "intake")
     c = raw.get("company")
-    c_fields = {"company_id", "name", "industry", "business_type", "contact",
+    c_fields = {"social_links", "company_id", "name", "industry", "business_type", "contact",
                 "capabilities", "certifications", "source_refs", "missing_fields"}
     unknown_fields(c, c_fields, "company")
     company_id = required_text(c, "company_id", "company")
     name = required_text(c, "name", "company")
     c_missing = normalize_list(c, "missing_fields", [], "company.missing_fields")
     company = {"company_id": company_id, "name": name}
+    if "social_links" in c:
+        company["social_links"] = normalize_links(c["social_links"])
     for key in ("industry", "business_type", "contact"):
         company[key] = normalize_nullable(c, key, c_missing, key)
     for key in ("capabilities", "certifications", "source_refs"):

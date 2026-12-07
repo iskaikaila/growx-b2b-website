@@ -46,9 +46,13 @@ function drawWebsite(){
   }
   if(tab==='content'){
     const entry=state.content[contentId]||{};
+    const social = contentId === 'about' ? box('官方社媒与即时联系',
+      Object.entries(state.social_platforms).map(([key, name]) =>
+        field(name, '<input type="url" data-social="'+escapeHtml(key)+'" value="'+escapeHtml(state.social_links[key])+'">')
+      ).join('')+'<p class="hint">填写已确认的官方账号链接，留空即可隐藏。主页显示在页脚和联系页，WhatsApp 显示在询盘表单旁。</p>') : '';
     return controls+box('栏目补充内容',field('栏目','<select id="contentType">'+Object.entries(groups).map(([k,v])=>option(k,v,contentId)).join('')+'</select>')+
       field('区块标题',input('entryTitle',entry.title))+field('正文',area('entryBody',entry.body))+
-      '<p class="hint">此区块显示在对应买家页正文末尾。清空标题和正文可移除此区块。</p>'+publishBar(state.pages.find(p=>p.id===contentId).path));
+      '<p class="hint">此区块显示在对应买家页正文末尾。清空标题和正文可移除此区块。</p>'+social+publishBar(state.pages.find(p=>p.id===contentId).path)+(contentId==='about'?'<a class="link" href="/__preview/contact/" target="_blank" rel="noopener">预览联系页 ↗</a>':''));
   }
   return controls+box('首页装修',field('首屏主标题',input('heading',state.heading))+publishBar('/'))+
     box('版本记录',state.history.map(h=>'<div class="listrow"><span>v'+h.version+' · '+escapeHtml(h.saved)+'</span>'+
@@ -127,6 +131,9 @@ panel.addEventListener('click',e=>{
   }
   else if(tab==='content')values={kind:'content',page:contentId,title:byId('entryTitle').value,body:byId('entryBody').value};
   else values={kind:'heading',heading:byId('heading').value};
+  if (values.kind === 'content' && contentId === 'about') {
+    values.social_links = Object.fromEntries([...panel.querySelectorAll('[data-social]')].map(i => [i.dataset.social, i.value]));
+  }
   change('save',values,'草稿已保存，可打开预览');
 });
 addEventListener('hashchange',()=>reload());reload();

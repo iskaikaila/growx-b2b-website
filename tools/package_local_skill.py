@@ -6,7 +6,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / "examples/localhost"
 RUNTIME_FILES = (
-    "workspace.py", "site/studio.css", "site/studio.js", "start.py", "app.py", "blueprint.py", "build_site.py", "storefront.py", "rc_server.py",
+    "social.py", "workspace.py", "site/studio.css", "site/studio.js", "start.py", "app.py", "blueprint.py", "build_site.py", "storefront.py", "rc_server.py",
     "requirements.txt", "fixture.json", "inquiry-form.html", "site/styles.css",
     "site/inquiry.js", "site/admin.js", "site/admin/index.html", "site/robots.txt",
 )

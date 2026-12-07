@@ -25,6 +25,32 @@
             "null"
           ]
         },
+        "social_links": {
+          "type": "object",
+          "properties": {
+            "linkedin": {
+              "type": "string",
+              "format": "uri",
+              "maxLength": 2048
+            },
+            "facebook": {
+              "type": "string",
+              "format": "uri",
+              "maxLength": 2048
+            },
+            "youtube": {
+              "type": "string",
+              "format": "uri",
+              "maxLength": 2048
+            },
+            "whatsapp": {
+              "type": "string",
+              "format": "uri",
+              "maxLength": 2048
+            }
+          },
+          "additionalProperties": false
+        },
         "contact": {
           "type": [
             "object",
