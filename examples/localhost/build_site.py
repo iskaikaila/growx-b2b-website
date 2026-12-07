@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 
 from app import ROOT, audit
 from blueprint import build_blueprint
+from social import render_social
 from storefront import home_hero, product_card, supplier_section, specs_table
 
 
@@ -126,7 +127,7 @@ def render_page(page, blueprint, images, scene=None):
         else:
             raise ValueError(f"Unsupported content block: {kind}")
     seo = page["seo"]
-    return (
+    html = (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         '<meta name="robots" content="noindex,nofollow">'
@@ -137,6 +138,8 @@ def render_page(page, blueprint, images, scene=None):
         f'<footer><a class="brand" href="/">{escape(company["name"])}</a>'
         '<div><a href="/products/">Catalog</a><a href="/contact/">Sales inquiries</a></div></footer></body></html>'
     )
+
+    return render_social(html, page["page_id"], company.get("social_links", {}))
 
 
 def definition_list(values):

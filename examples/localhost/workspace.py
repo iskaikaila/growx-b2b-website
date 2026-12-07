@@ -6,6 +6,8 @@ from datetime import datetime, timezone
 from html import escape, unescape
 from html.parser import HTMLParser
 
+from social import PLATFORMS, normalize_links, render_social
+
 CONTENT = {"about": "企业资料", "applications": "应用方案", "knowledge_center": "知识中心", "contact": "通用问答"}
 SLOT = re.compile(r"<!--gx:([0-9a-f]{32})-->(.*?)<!--/gx-->", re.S)
 TITLE = re.compile(r"<title>.*?</title>", re.I | re.S)
@@ -62,6 +64,7 @@ class Workspace:
         self.store = store
         self.id = store.site_id
         bp = store.blueprint
+        self.base_social = normalize_links(bp["company"].get("social_links", {}))
         self.products = {p["product_id"]: p for p in bp["products"]}
         self.routes = {p["page_id"]: p["slug"].rstrip("/") + "/" for p in bp["pages"]}
         self.templates = {page: assets[url].read_text(encoding="utf-8") for page, url in self.routes.items() if url in assets}
@@ -103,7 +106,7 @@ class Workspace:
             html = TITLE.sub(lambda _: "<title>"+escape(seo["title"])+"</title>", html, count=1)
             tag = '<meta name="description" content="'+escape(seo["description"])+'">'
             html = DESCRIPTION.sub(lambda _: tag, html, count=1) if DESCRIPTION.search(html) else html.replace("</head>", tag+"</head>", 1)
-        return html
+        return render_social(html, page, data.get("social_links", self.base_social))
 
     def edit(self, action, data):
         with self.store.connection() as c:
@@ -139,6 +142,12 @@ class Workspace:
                     title, body = clean(data.get("title"),180), clean(data.get("body"),16000)
                     if page not in CONTENT or bool(title) != bool(body):
                         raise ValueError("请同时填写内容标题和正文")
+                    if page == "about" and "social_links" in data:
+                        links = normalize_links(data["social_links"])
+                        if links != self.base_social:
+                            draft["social_links"] = links
+                        else:
+                            draft.pop("social_links", None)
                     draft.setdefault("content",{})[page] = dict(title=title,body=body) if title else None
                 elif kind == "heading":
                     draft["heading"] = clean(data.get("heading"),240)
@@ -196,4 +205,6 @@ class Workspace:
                 checks=dict(title=bool(meta["title"]),description=bool(meta["description"]),heading=base.headings==1,preview="noindex" in base.robots)))
         return dict(seq=row["seq"],version=row["version"],dirty=draft!=live,label=row["label"],site=self.id,
                     products=products,pages=pages,content=draft.get("content",{}),heading=draft.get("heading") or self.base_heading,
+                    social_links=draft.get("social_links", self.base_social),
+                    social_platforms={k: v[0] for k, v in PLATFORMS.items()},
                     groups=groups,visits=visits,history=history,days=days)
