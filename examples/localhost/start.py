@@ -100,13 +100,16 @@ if __name__ == "__main__":
     parser.add_argument("port", nargs="?", type=int, default=8765)
     parser.add_argument("--merchant", type=Path, help="企业与产品资料 JSON")
     parser.add_argument("--build-only", action="store_true", help="只生成蓝图和页面")
+    parser.add_argument("--output", type=Path, default=ROOT / "local-builds",
+                        help="生成站点和商家询盘数据库的存放目录")
+    parser.add_argument("--no-browser", action="store_true", help="只打印本机链接")
     args = parser.parse_args()
     try:
         if args.merchant:
             intake = json.loads(args.merchant.read_text(encoding="utf-8"))
         else:
             intake = {key: FIXTURE[key] for key in ("site_id", "company", "products")}
-        blueprint, revision, database = build_site(intake, ROOT / "local-builds", args.merchant.parent if args.merchant else ROOT)
+        blueprint, revision, database = build_site(intake, args.output, args.merchant.parent if args.merchant else ROOT)
     except (OSError, ValueError, ValidationError) as exc:
         parser.exit(2, f"建站资料或输出有误：{exc}\n")
     print(f"已生成 {len(blueprint['pages'])} 页，蓝图与站点：{revision}", flush=True)
@@ -115,10 +118,11 @@ if __name__ == "__main__":
     if not args.merchant:
         database = ROOT / "growx-local.sqlite"  # Preserve inquiries from the original desktop demo.
     server, login = local_site(database, args.port, blueprint, revision / "site")
-    print("商家后台会自动打开。如果没有打开，请在本机浏览器打开下面的本地登录链接。", flush=True)
+    print("商家后台本机登录链接（仅供商家使用）：", flush=True)
     print(login, flush=True)
     print(f"买家前台 http://127.0.0.1:{server.server_port}/   结束服务按 Ctrl+C", flush=True)
-    webbrowser.open(login)
+    if not args.no_browser:
+        webbrowser.open(login)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
