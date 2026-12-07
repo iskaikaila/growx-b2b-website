@@ -49,6 +49,16 @@ def run():
                 expect(buyer.locator("h1")).to_have_count(1)
                 expect(buyer.locator('meta[name="robots"]')).to_have_attribute("content", "noindex,nofollow")
                 urls.add(origin + path)
+            nav = buyer.get_by_role("navigation", name="Main navigation")
+            labels = ["Home", "Products", "Applications", "Knowledge Center", "About Us", "Contact"]
+            expect(nav.get_by_role("link")).to_have_text(labels)
+            for label, path in (("Applications", "/applications/"), ("Knowledge Center", "/knowledge-center/")):
+                nav.get_by_role("link", name=label, exact=True).click()
+                expect(buyer).to_have_url(origin + path)
+                expect(buyer.locator("main")).to_have_text(label)
+                expect(buyer.get_by_role("heading", name=label, level=1)).to_be_visible()
+            nav.get_by_role("link", name="Home", exact=True).click()
+            expect(buyer).to_have_url(origin + "/")
             xml = ElementTree.fromstring(buyer.request.get(origin + "/sitemap.xml").body())
             assert {n.text for n in xml.findall(".//{*}loc")} == urls
             assert "Disallow: /" in buyer.request.get(origin + "/robots.txt").text()
@@ -99,7 +109,7 @@ def run():
             expect(new_card).to_contain_text("Please quote the 50 µm specification.")
             expect(admin.locator("article")).to_have_count(2)
         browser.close()
-    print("PASS: six pages, local SEO, product inquiry, matching receipt, 25 to 50 µm rebuild, retained read status.")
+    print("PASS: six navigation links, both empty sections clickable, local SEO, product inquiry, matching receipt, 25 to 50 µm rebuild, retained read status.")
 
 
 if __name__ == "__main__":

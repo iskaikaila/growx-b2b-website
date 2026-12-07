@@ -179,6 +179,11 @@ def build_blueprint(raw):
         pages.append(page(f"product:{pid}", "product_detail",
                           f"/products/{product_slug(pid)}", f"{product['name']} | {name}",
                           blocks, [pid], product["description"]))
+    for page_id, label, slug in (
+        ("applications", "Applications", "/applications"),
+        ("knowledge_center", "Knowledge Center", "/knowledge-center"),
+    ):
+        pages.append(page(page_id, "other", slug, f"{label} | {name}", [block("heading", label)]))
     about_blocks = [block("heading", name)]
     if company["business_type"]:
         about_blocks.append(block("text", company["business_type"]))
@@ -192,6 +197,8 @@ def build_blueprint(raw):
     descriptions = {
         "home": f"Explore {name} and its {company['industry'] or 'product'} catalog.",
         "products": f"Browse products and available specifications from {name}.",
+        "applications": f"Applications | {name}",
+        "knowledge_center": f"Knowledge Center | {name}",
         "about": f"Company profile and business information for {name}.",
         "contact": f"Send a product or general inquiry to {name}.",
     }
@@ -199,11 +206,15 @@ def build_blueprint(raw):
         if entry["type"] == "product_detail":
             entry["seo"]["description"] = entry["description"] or f"Product information and inquiry options for {entry['title']}."
         else:
-            entry["seo"]["description"] = descriptions[entry["type"]]
-    navigation = [{"label": label, "page_id": page_id}
-                  for label, page_id in (("Home", "home"), ("Products", "products"),
-                                         ("About", "about"), ("Contact", "contact"))
-                  if any(p["page_id"] == page_id for p in pages)]
+            entry["seo"]["description"] = descriptions[entry["page_id"]]
+    navigation = [
+        {"label": "Home", "page_id": "home"},
+        {"label": "Products", "page_id": "products"},
+        {"label": "Applications", "page_id": "applications"},
+        {"label": "Knowledge Center", "page_id": "knowledge_center"},
+        {"label": "About Us", "page_id": "about"},
+        {"label": "Contact", "page_id": "contact"},
+    ]
     # The optional asset manifest contains references only; no fetching or publishing.
     assets = normalize_list(raw, "assets", [], "assets")
     blueprint = {
