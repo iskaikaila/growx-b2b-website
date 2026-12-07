@@ -17,6 +17,8 @@ Identify the supplier, representative products, printed model codes, and specifi
 
 Write the UTF-8 intake file in the merchant's project. For field names, types and an example of a product row, read [the intake format](references/intake.md). On rebuild, reuse the existing site, company and product IDs. Put any authorized product image files beside the intake or in a subdirectory, with relative paths. Do not introduce example products or guessed specifications.
 
+Before building, apply the [storefront design and visual acceptance rules](references/storefront.md) to the representative model, home scene, layout and mobile presentation.
+
 ## 3. Build and serve
 
 The unpacked package contains `scripts/localhost/start.py` and `scripts/localhost/requirements.txt`. In a source checkout the same files live under `examples/localhost/` at repository root; use that path instead. Use Python 3.9+ with the dependencies listed in requirements.txt. If jsonschema is missing, create a virtual environment in the merchant's project and install the requirements using that environment's Python. A first-time install may need package-index access.

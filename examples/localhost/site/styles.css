@@ -1,2 +1,85 @@
 *{box-sizing:border-box}body{margin:0;color:#1e293b;font-family:system-ui,sans-serif;background:#f6f8fb}header,main,footer{padding:1.5rem max(5vw,1rem)}header{background:#0d243c;color:white;display:flex;gap:2rem;align-items:center;flex-wrap:wrap}nav{display:flex;gap:1rem;flex-wrap:wrap}nav a{color:white}main{max-width:85rem;margin:auto;padding-block:3rem;min-height:65vh}h1{font-size:clamp(2rem,5vw,3.5rem);margin-top:0}section{margin-block:2rem}.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(17rem,100%),1fr));gap:1rem}.card{background:white;border:1px solid #dbe3ec;padding:1.5rem;border-radius:.75rem}img{width:100%;height:12rem;object-fit:contain}dl{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}dd{margin:0;overflow-wrap:anywhere}footer{background:#e6edf5}a:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}
 form,label{display:grid;gap:.4rem} form{max-width:34rem;gap:1rem}input,select,textarea,button{font:inherit;padding:.65rem}textarea{min-height:6rem}button{cursor:pointer;width:fit-content}button:disabled{cursor:wait}article{overflow-wrap:anywhere}
+
+/* Buyer site. Keep the local merchant inbox independent of the storefront theme. */
+.storefront {
+  --ink: #102d38;
+  --paper: #f6f5ef;
+  --accent: #f8bc58;
+  --rule: #cbd3cf;
+  --gutter: clamp(1.1rem, 5vw, 6rem);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.storefront a { color: inherit; text-underline-offset: .22em; }
+.storefront header, .storefront footer {
+  padding: 1rem var(--gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
+}
+.storefront header { background: var(--paper); color: var(--ink); border-bottom: 1px solid var(--rule); }
+.storefront .brand { font-size: 1.3rem; font-weight: 750; letter-spacing: -.035em; text-decoration: none; }
+.storefront nav { column-gap: clamp(.8rem, 2vw, 2rem); row-gap: 0; }
+.storefront nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: .94rem; text-decoration: none; }
+.storefront nav a:hover, .storefront nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; }
+.storefront main { max-width: none; padding: 0; min-height: 65vh; }
+.storefront main.interior, .home > section:not(.hero) { max-width: 88rem; margin: auto; padding: clamp(2rem, 5vw, 5rem) var(--gutter); }
+.storefront h1, .storefront h2, .storefront h3 { line-height: 1.08; letter-spacing: -.035em; text-wrap: balance; }
+.storefront h2 { font-size: clamp(1.55rem, 3vw, 2.55rem); margin: 0 0 1.45rem; }
+.storefront h3 { font-size: 1.45rem; margin: .4rem 0; }
+.storefront .hero {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  color: white;
+  background: radial-gradient(ellipse at top right, #38636a, transparent 67%), #102d38;
+}
+.hero .scene { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.hero:has(.scene)::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #091d27eb, #091d27a8); }
+.hero-inner { max-width: 88rem; padding: clamp(2rem, 5.5vw, 6rem) var(--gutter); margin: auto; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .85fr); gap: clamp(2rem, 7vw, 7rem); align-items: center; }
+.hero-copy h1 { margin: 0; font-size: clamp(2.8rem, 6.8vw, 6.6rem); line-height: .99; }
+.hero-copy p { max-width: 45ch; color: #e4edef; font-size: 1.15rem; }
+.actions { display: flex; gap: .75rem 1.5rem; flex-wrap: wrap; align-items: center; margin-top: 1.85rem; }
+.storefront .button, .storefront button { padding: .8rem 1.25rem; border: 0; border-radius: .25rem; font-weight: 700; color: var(--ink); background: var(--accent); text-decoration: none; }
+.storefront .button:hover, .storefront button:hover { background: #ffd184; }
+.storefront :focus-visible { outline: 3px solid #007da4; outline-offset: 3px; }
+.hero-copy :focus-visible { outline-color: white; }
+.storefront .products { gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); }
+.storefront .card { padding: 0; color: var(--ink); background: #fff; border: 1px solid var(--rule); border-radius: .4rem; overflow: hidden; }
+.storefront .featured { border-top: .32rem solid var(--accent); }
+.card .card-body { padding: clamp(1rem, 2.4vw, 2rem); }
+.card .category { margin: 0 0 .65rem; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: #426269; }
+.card h2 { font-size: 1.65rem; }
+.card h2 a, .card h3 a { text-decoration-thickness: 1px; }
+.storefront dl { gap: 0; margin-bottom: 1rem; max-width: 52rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.storefront dt, .storefront dd { border-top: 1px solid var(--rule); padding: .48rem 0; }
+.storefront dt { padding-right: .7rem; color: #435b63; }
+.storefront dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+.card dl { font-size: .9rem; margin: 1.15rem 0 0; }
+.storefront .product-photo { display: block; object-fit: contain; background: #f0f2ef; height: clamp(8rem, 13vw, 13rem); padding: .75rem; }
+.storefront .interior > img { width: min(100%, 36rem); height: 18rem; background: #fff; }
+.storefront .interior > p a { display: inline-flex; padding: .65rem 1rem; border-radius: .25rem; background: var(--ink); color: #fff; }
+.storefront form { background: #fff; padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--rule); border-radius: .4rem; }
+.storefront input, .storefront select, .storefront textarea { width: 100%; border: 1px solid #64797d; border-radius: .2rem; }
+.storefront footer { background: var(--ink); color: white; padding-block: 2rem; }
+.storefront footer div { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+@media (max-width: 760px) {
+  .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .storefront header { gap: .3rem; }
+  .storefront nav { width: 100%; }
+  .storefront nav a { font-size: .89rem; }
+}
+.hero:not(:has(.scene))::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-radial-gradient(circle at 88% 130%, transparent 0 39px, #c1d5cb20 40px 41px, transparent 42px 63px);
+  mask-image: linear-gradient(100deg, transparent 18%, black 70%);
+}
