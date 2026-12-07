@@ -29,7 +29,15 @@ Run the following with actual absolute paths (quote paths containing spaces). Us
 
 The launcher prints the version directory, the buyer URL and a private local merchant login link. Use the URLs it actually prints. Keep the login link private and out of public pages, shared reports and version control. To generate files only, add `--build-only`; this mode does not start the inbox. The version directory contains `blueprint.json`, `audit.json` and the buyer site. The merchant database is shared across that merchant's revisions under the chosen output directory. Rerun with the same input IDs and output path after edits.
 
-## 4. Check the handoff
+## 4. Operate the six-menu local merchant studio
+
+Open the private merchant URL printed by the launcher. Use 摘要 for current version, local traffic and inquiry totals; 网站管理 for product specifications, supplemental content, home heading, preview, apply and restore; 客户管理 for received inquiries and read state; 搜索优化 for HTML metadata checks and edits; 数据分析 for period and model/page breakdowns; 系统设置 for merchant display name and local connection status. Local traffic includes test visits. GA4, mail and public publishing require separate integrations.
+
+Save edits as a draft, open the protected preview, and separately check the ordinary buyer URL still shows the previous value. Apply the saved draft to the local site. In a separate buyer context verify the new value and submit a model inquiry. In the merchant inbox match the returned reference, product ID and message. Reopen the same database to verify persistence. Restoring a site revision preserves inquiry history.
+
+The bundled renderer binds displayed product specification values via workspace.spec_slot. For a custom merchant theme, bind each use of a specification (detail, cards and editorial comparisons) to the same product ID and field. Keep pages at their blueprint routes and serve the existing inquiry API. Put merchant data and the private database outside the reusable Skill.
+
+## 5. Check the handoff
 
 Open the running buyer site. Check the top navigation in order: Home, Products, Applications, Knowledge Center, About Us, Contact. Applications and Knowledge Center must open their own pages even with empty content. Open a model and compare its displayed specifications and units with the brochure.
 

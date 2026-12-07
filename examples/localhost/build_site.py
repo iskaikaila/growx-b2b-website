@@ -8,7 +8,7 @@ from urllib.parse import urlencode
 
 from app import ROOT, audit
 from blueprint import build_blueprint
-from storefront import home_hero, product_card, supplier_section
+from storefront import home_hero, product_card, supplier_section, specs_table
 
 
 def route(page):
@@ -105,7 +105,7 @@ def render_page(page, blueprint, images, scene=None):
         elif kind == "list":
             body.append("<ul>" + "".join(f"<li>{escape(item)}</li>" for item in block["items"]) + "</ul>")
         elif kind == "specifications":
-            body.append("<h2>Specifications</h2>" + definition_list(block["specs"]))
+            body.append("<h2>Specifications</h2>" + specs_table(block["specs"], product=product["product_id"]))
         elif kind == "link":
             if is_home:
                 body.append(supplier_section(company))
@@ -155,11 +155,11 @@ def build_site(intake, output, input_dir):
     files = {"blueprint.json": json.dumps(blueprint, indent=2, ensure_ascii=False) + "\n"}
     for page in blueprint["pages"]:
         files["site" + route(page) + "index.html"] = render_page(page, blueprint, images, scene)
-    for rel in ("admin/index.html", "admin.js", "inquiry.js", "styles.css", "robots.txt"):
+    for rel in ("admin/index.html", "studio.css", "studio.js", "admin.js", "inquiry.js", "styles.css", "robots.txt"):
         files["site/" + rel] = (ROOT / "site" / rel).read_text(encoding="utf-8")
     names = {p["product_id"]: p["name"] for p in blueprint["products"]}
     catalog = f'<script type="application/json" id="catalog">{json_script(names)}</script>'
-    files["site/admin/index.html"] = files["site/admin/index.html"].replace('<script src="/admin.js"', catalog + '<script src="/admin.js"')
+    files["site/admin/index.html"] = files["site/admin/index.html"].replace("<!-- merchant catalog -->", catalog)
     report = audit(blueprint)
     if report["status"] == "failed":
         raise ValueError(f"Blueprint validation failed: {report['issues']}")

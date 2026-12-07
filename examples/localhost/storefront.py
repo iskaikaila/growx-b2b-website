@@ -1,5 +1,6 @@
 """Buyer-facing storefront components built from verified merchant fields."""
 from html import escape
+from workspace import spec_slot
 
 
 def key_specs(product):
@@ -10,12 +11,12 @@ def key_specs(product):
     }
 
 
-def specs_table(values, limit=None):
+def specs_table(values, limit=None, product=None):
     rows = list(values.items())[:limit]
     if not rows:
         return ""
     return "<dl>" + "".join(
-        f"<dt>{escape(label.replace('_', ' '))}</dt><dd>{escape(str(value))}</dd>"
+        f"<dt>{escape(label.replace('_', ' '))}</dt><dd>{spec_slot(product,label,value)}</dd>"
         for label, value in rows
     ) + "</dl>"
 
@@ -35,7 +36,7 @@ def product_card(product, url, photos, featured=False):
         + (f'<p class="category">{category}</p>' if category else "")
         + f'<{heading}><a href="{url}">{name}</a></{heading}>'
         + (f'<p>{description}</p>' if description and not featured else "")
-        + specs_table(key_specs(product), 3)
+        + specs_table(key_specs(product), 3, product["product_id"])
         + '</div></article>'
     )
 
